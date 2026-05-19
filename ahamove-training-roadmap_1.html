@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kế hoạch triển khai Lộ trình Đào tạo Tài xế — Ahamove</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #0d0f14;
+  --bg2: #13161e;
+  --bg3: #1a1e2a;
+  --bg4: #222638;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8eaf0;
+  --text2: #9499ad;
+  --text3: #5c6278;
+
+  --teal:   #00c9a7;
+  --teal-bg: rgba(0,201,167,0.08);
+  --teal-border: rgba(0,201,167,0.25);
+
+  --purple: #8b7cf6;
+  --purple-bg: rgba(139,124,246,0.08);
+  --purple-border: rgba(139,124,246,0.25);
+
+  --blue: #4da6ff;
+  --blue-bg: rgba(77,166,255,0.08);
+  --blue-border: rgba(77,166,255,0.25);
+
+  --coral: #ff6b6b;
+  --coral-bg: rgba(255,107,107,0.08);
+  --coral-border: rgba(255,107,107,0.25);
+
+  --amber: #ffc542;
+  --amber-bg: rgba(255,197,66,0.08);
+  --amber-border: rgba(255,197,66,0.25);
+
+  --green: #52c41a;
+  --green-bg: rgba(82,196,26,0.08);
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --font: 'Be Vietnam Pro', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── TOP NAV ── */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(13,15,20,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  display: flex; align-items: center; gap: 12px;
+  height: 52px;
+}
+.topbar-logo {
+  font-size: 15px; font-weight: 700; letter-spacing: -0.3px;
+  color: var(--teal);
+}
+.topbar-sep { width: 1px; height: 20px; background: var(--border2); }
+.topbar-title { font-size: 13px; color: var(--text2); }
+.topbar-badge {
+  margin-left: auto;
+  background: var(--teal-bg); border: 1px solid var(--teal-border);
+  color: var(--teal); border-radius: 20px; padding: 2px 10px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+}
+
+/* ── LAYOUT ── */
+.layout {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  min-height: calc(100vh - 52px);
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  border-right: 1px solid var(--border);
+  padding: 24px 0;
+  position: sticky; top: 52px;
+  height: calc(100vh - 52px);
+  overflow-y: auto;
+}
+.sidebar-section { padding: 0 16px 8px; }
+.sidebar-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 1px;
+  color: var(--text3); text-transform: uppercase;
+  padding: 0 8px; margin-bottom: 4px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 8px; border-radius: var(--radius-sm);
+  cursor: pointer; color: var(--text2); font-size: 13px;
+  transition: all 0.15s; text-decoration: none;
+  border: none; background: none; width: 100%; text-align: left;
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: var(--bg4); color: var(--text); }
+.nav-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.nav-item + .sidebar-sep { margin: 8px 16px; border: none; border-top: 1px solid var(--border); }
+
+/* ── MAIN CONTENT ── */
+.main { padding: 36px 48px; max-width: 960px; }
+
+/* ── HERO ── */
+.hero {
+  margin-bottom: 40px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--border);
+}
+.hero-eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--teal);
+  margin-bottom: 10px;
+}
+.hero h1 {
+  font-size: clamp(22px, 3vw, 30px); font-weight: 700;
+  letter-spacing: -0.5px; line-height: 1.25;
+  margin-bottom: 12px;
+}
+.hero-desc { color: var(--text2); font-size: 14px; max-width: 580px; line-height: 1.7; }
+.hero-meta {
+  margin-top: 20px;
+  display: flex; gap: 20px; flex-wrap: wrap;
+}
+.meta-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text3); }
+.meta-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+
+/* ── SECTION ── */
+.section { margin-bottom: 48px; scroll-margin-top: 72px; }
+.section-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 20px;
+}
+.section-num {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  color: var(--text3); letter-spacing: 0.5px;
+}
+.section-title {
+  font-size: 16px; font-weight: 600; letter-spacing: -0.2px;
+}
+.section-line { flex: 1; height: 1px; background: var(--border); }
+
+/* ── PHASE CARDS ── */
+.phase-stack { display: flex; flex-direction: column; gap: 12px; }
+.phase-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.phase-card:hover { border-color: var(--border2); }
+
+.phase-head {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+.phase-badge {
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  padding: 3px 8px; border-radius: 4px; white-space: nowrap;
+}
+.phase-name { font-size: 14px; font-weight: 600; flex: 1; }
+.phase-trigger {
+  font-size: 11px; color: var(--text3); font-style: italic;
+}
+.phase-chevron {
+  color: var(--text3); font-size: 12px;
+  transition: transform 0.2s;
+}
+.phase-card.open .phase-chevron { transform: rotate(180deg); }
+
+.phase-body {
+  display: none; padding: 0 18px 18px;
+}
+.phase-card.open .phase-body { display: block; }
+
+.course-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px; margin-bottom: 14px;
+}
+.course-tag {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  font-size: 12px; border: 1px solid transparent;
+}
+.course-tag-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.course-tag-text { line-height: 1.4; }
+.course-tag-sub { display: block; font-size: 11px; opacity: 0.6; margin-top: 1px; }
+
+.condition-box {
+  background: var(--bg3); border-radius: var(--radius-sm);
+  padding: 10px 14px; font-size: 12px; color: var(--text2);
+  border-left: 3px solid;
+}
+.condition-label { font-weight: 600; font-size: 11px; letter-spacing: 0.3px; margin-bottom: 4px; }
+
+/* ── TIMELINE ── */
+.timeline { position: relative; padding-left: 28px; }
+.timeline::before {
+  content: ''; position: absolute; left: 7px; top: 8px;
+  bottom: 8px; width: 1px; background: var(--border2);
+}
+.tl-item { position: relative; margin-bottom: 28px; }
+.tl-item:last-child { margin-bottom: 0; }
+.tl-dot {
+  position: absolute; left: -25px; top: 4px;
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid; display: flex; align-items: center; justify-content: center;
+}
+.tl-dot-inner { width: 5px; height: 5px; border-radius: 50%; }
+.tl-week {
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  color: var(--text3); margin-bottom: 4px; letter-spacing: 0.5px;
+}
+.tl-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.tl-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.tl-tasks {
+  margin-top: 8px; display: flex; flex-direction: column; gap: 4px;
+}
+.tl-task {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 12px; color: var(--text2);
+}
+.tl-task::before { content: '—'; color: var(--text3); flex-shrink: 0; }
+
+/* ── REQUIREMENT TABLE ── */
+.req-table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+.req-table {
+  width: 100%; border-collapse: collapse; font-size: 13px;
+}
+.req-table th {
+  background: var(--bg3); padding: 10px 14px;
+  text-align: left; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.5px; color: var(--text3); text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.req-table td {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  vertical-align: top; line-height: 1.5;
+}
+.req-table tr:last-child td { border-bottom: none; }
+.req-table tr:hover td { background: var(--bg3); }
+.req-table td:last-child { font-family: var(--mono); font-size: 12px; }
+
+.pill {
+  display: inline-block; border-radius: 20px;
+  padding: 2px 8px; font-size: 11px; font-weight: 600;
+  white-space: nowrap;
+}
+.pill-high { background: rgba(255,107,107,0.15); color: #ff8a8a; }
+.pill-med  { background: rgba(255,197,66,0.15);  color: #ffd55e; }
+.pill-low  { background: rgba(82,196,26,0.15);   color: #7dd845; }
+
+/* ── RISK TABLE ── */
+.risk-grid { display: flex; flex-direction: column; gap: 8px; }
+.risk-row {
+  display: grid; grid-template-columns: 1fr 80px 1fr;
+  gap: 12px; align-items: start;
+  padding: 12px 14px; border-radius: var(--radius-sm);
+  background: var(--bg2); border: 1px solid var(--border);
+  font-size: 12px;
+}
+.risk-label { font-size: 11px; color: var(--text3); margin-bottom: 3px; font-weight: 600; letter-spacing: 0.3px; }
+.risk-content { line-height: 1.5; }
+
+/* ── KPI CARDS ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.kpi-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+  transition: border-color 0.2s;
+}
+.kpi-card:hover { border-color: var(--border2); }
+.kpi-num {
+  font-family: var(--mono); font-size: 22px; font-weight: 500;
+  line-height: 1; margin-bottom: 4px;
+}
+.kpi-label { font-size: 11px; color: var(--text2); line-height: 1.4; }
+.kpi-target { font-size: 10px; color: var(--text3); margin-top: 6px; font-style: italic; }
+
+/* ── STAKEHOLDER ── */
+.stake-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.stake-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px;
+}
+.stake-role { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.stake-dept { font-size: 11px; color: var(--text3); margin-bottom: 10px; }
+.stake-tasks { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.stake-tasks li {
+  font-size: 12px; color: var(--text2);
+  display: flex; gap: 6px; align-items: flex-start;
+}
+.stake-tasks li::before { content: '▸'; color: var(--text3); flex-shrink: 0; font-size: 10px; margin-top: 2px; }
+
+/* ── DECISION TABLE ── */
+.decision-grid { display: flex; flex-direction: column; gap: 8px; }
+.decision-item {
+  display: grid; grid-template-columns: 28px 1fr auto;
+  gap: 12px; align-items: start;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px 14px;
+}
+.decision-n {
+  font-family: var(--mono); font-size: 12px;
+  color: var(--text3); font-weight: 500;
+}
+.decision-q { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+.decision-note { font-size: 12px; color: var(--text2); }
+.decision-owner { font-size: 11px; color: var(--text3); white-space: nowrap; align-self: center; }
+
+/* ── FOOTER ── */
+.footer {
+  margin-top: 60px; padding-top: 24px;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 12px;
+  font-size: 11px; color: var(--text3);
+  padding-bottom: 48px;
+}
+.footer-brand { font-weight: 600; color: var(--teal); }
+
+/* ── PRINT ── */
+@media print {
+  body { background: #fff; color: #111; }
+  .topbar, .sidebar { display: none; }
+  .layout { grid-template-columns: 1fr; }
+  .main { padding: 20px; max-width: 100%; }
+  .phase-body { display: block !important; }
+}
+
+@media (max-width: 768px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main { padding: 20px 18px; }
+  .risk-row { grid-template-columns: 1fr; }
+  .decision-item { grid-template-columns: 28px 1fr; }
+  .decision-owner { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<nav class="topbar" aria-label="Navigation chính">
+  <span class="topbar-logo">Ahamove</span>
+  <span class="topbar-sep"></span>
+  <span class="topbar-title">Kế hoạch triển khai Lộ trình Đào tạo Tài xế</span>
+  <span class="topbar-badge">Draft v1.0</span>
+</nav>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" aria-label="Mục lục">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Nội dung</div>
+      <a class="nav-item active" href="#roadmap">
+        <span class="nav-dot" style="background:var(--teal)"></span>Lộ trình giai đoạn
+      </a>
+      <a class="nav-item" href="#timeline">
+        <span class="nav-dot" style="background:var(--purple)"></span>Kế hoạch thực thi
+      </a>
+      <a class="nav-item" href="#requirements">
+        <span class="nav-dot" style="background:var(--blue)"></span>Yêu cầu kỹ thuật
+      </a>
+      <a class="nav-item" href="#kpis">
+        <span class="nav-dot" style="background:var(--amber)"></span>KPI đo lường
+      </a>
+      <a class="nav-item" href="#risks">
+        <span class="nav-dot" style="background:var(--coral)"></span>Rủi ro &amp; Giải pháp
+      </a>
+      <a class="nav-item" href="#stakeholders">
+        <span class="nav-dot" style="background:var(--green)"></span>Stakeholders
+      </a>
+      <a class="nav-item" href="#decisions">
+        <span class="nav-dot" style="background:var(--text3)"></span>Điểm cần quyết định
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- HERO -->
+    <header class="hero">
+      <div class="hero-eyebrow">Kế hoạch triển khai</div>
+      <h1>Lộ trình Đào tạo Tài xế<br>theo Giai đoạn — Ahamove</h1>
+      <p class="hero-desc">
+        Chuyển đổi từ mô hình "mở toàn bộ 8 khóa cùng lúc" sang lộ trình học theo giai đoạn,
+        giúp tài xế học đúng nội dung tại đúng thời điểm và tách biệt hoàn toàn khóa tái đào tạo vi phạm.
+      </p>
+      <div class="hero-meta">
+        <span class="meta-item"><span class="meta-dot"></span>4 giai đoạn học tập</span>
+        <span class="meta-item"><span class="meta-dot" style="background:var(--purple)"></span>8+ khóa học</span>
+        <span class="meta-item"><span class="meta-dot" style="background:var(--coral)"></span>3 khóa tái đào tạo độc lập</span>
+        <span class="meta-item"><span class="meta-dot" style="background:var(--amber)"></span>Dự kiến 8–10 tuần triển khai</span>
+      </div>
+    </header>
+
+    <!-- ═══ SECTION 1: LỘ TRÌNH ═══ -->
+    <section class="section" id="roadmap">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2 class="section-title">Lộ trình theo giai đoạn</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="phase-stack">
+
+        <!-- GĐ 0 -->
+        <div class="phase-card open" style="border-color: var(--teal-border);">
+          <div class="phase-head" onclick="toggle(this.parentElement)">
+            <span class="phase-badge" style="background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-border);">GĐ 0</span>
+            <span class="phase-name">Onboard bắt buộc</span>
+            <span class="phase-trigger">Trigger: đăng ký + kích hoạt tài khoản xe máy</span>
+            <span class="phase-chevron">▾</span>
+          </div>
+          <div class="phase-body">
+            <div class="course-grid">
+              <div class="course-tag" style="background:var(--teal-bg);border-color:var(--teal-border);">
+                <span class="course-tag-dot" style="background:var(--teal)"></span>
+                <span class="course-tag-text">
+                  Khóa học Onboard Bike
+                  <span class="course-tag-sub">Bắt buộc · Block GĐ1 nếu chưa hoàn thành</span>
+                </span>
+              </div>
+            </div>
+            <div class="condition-box" style="border-color:var(--teal);margin-top:10px;">
+              <div class="condition-label" style="color:var(--teal);">Điều kiện mở GĐ1</div>
+              Hoàn thành 100% khóa Onboard Bike → hệ thống tự động mở Giai đoạn 1
+            </div>
+          </div>
+        </div>
+
+        <!-- Arrow connector -->
+        <div style="text-align:center;color:var(--text3);font-size:18px;line-height:1;">↓</div>
+
+        <!-- GĐ 1 -->
+        <div class="phase-card open" style="border-color: var(--purple-border);">
+          <div class="phase-head" onclick="toggle(this.parentElement)">
+            <span class="phase-badge" style="background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-border);">GĐ 1</span>
+            <span class="phase-name">Quy trình dịch vụ &amp; Ứng xử</span>
+            <span class="phase-trigger">Trigger: hoàn thành GĐ0</span>
+            <span class="phase-chevron">▾</span>
+          </div>
+          <div class="phase-body">
+            <p style="font-size:12px;color:var(--text2);margin-bottom:10px;">Học song song, không cần tuần tự. Hoàn thành <strong>cả 4 khóa</strong> mới mở GĐ2.</p>
+            <div class="course-grid">
+              <div class="course-tag" style="background:var(--purple-bg);border-color:var(--purple-border);">
+                <span class="course-tag-dot" style="background:var(--purple)"></span>
+                <span class="course-tag-text">
+                  Quy trình dịch vụ 1H
+                  <span class="course-tag-sub">Giao hàng nhanh 1 giờ</span>
+                </span>
+              </div>
+              <div class="course-tag" style="background:var(--purple-bg);border-color:var(--purple-border);">
+                <span class="course-tag-dot" style="background:var(--purple)"></span>
+                <span class="course-tag-text">
+                  Quy trình dịch vụ 2H
+                  <span class="course-tag-sub">Giao hàng tiêu chuẩn</span>
+                </span>
+              </div>
+              <div class="course-tag" style="background:var(--purple-bg);border-color:var(--purple-border);">
+                <span class="course-tag-dot" style="background:var(--purple)"></span>
+                <span class="course-tag-text">
+                  Quy trình dịch vụ 4H
+                  <span class="course-tag-sub">Giao hàng trong ngày</span>
+                </span>
+              </div>
+              <div class="course-tag" style="background:var(--purple-bg);border-color:var(--purple-border);">
+                <span class="course-tag-dot" style="background:var(--purple)"></span>
+                <span class="course-tag-text">
+                  Quy tắc ứng xử
+                  <span class="course-tag-sub">Dành cho đối tác xe máy</span>
+                </span>
+              </div>
+            </div>
+            <div class="condition-box" style="border-color:var(--purple);margin-top:10px;">
+              <div class="condition-label" style="color:var(--purple);">Điều kiện mở GĐ2</div>
+              Hoàn thành cả 4 khóa GĐ1 → hệ thống tự động mở GĐ2
+              <br><span style="color:var(--amber);font-size:11px;margin-top:4px;display:block;">⚠ Cần quyết định: tài xế có cần học đủ 3 khóa 1H/2H/4H hay chỉ dịch vụ đăng ký?</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Arrow connector -->
+        <div style="text-align:center;color:var(--text3);font-size:18px;line-height:1;">↓</div>
+
+        <!-- GĐ 2 -->
+        <div class="phase-card open" style="border-color: var(--blue-border);">
+          <div class="phase-head" onclick="toggle(this.parentElement)">
+            <span class="phase-badge" style="background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);">GĐ 2</span>
+            <span class="phase-name">Chuyên sâu nghiệp vụ &amp; Dịch vụ mở rộng</span>
+            <span class="phase-trigger">Trigger: GĐ1 xong + ≥7 ngày hoặc ≥20 đơn</span>
+            <span class="phase-chevron">▾</span>
+          </div>
+          <div class="phase-body">
+            <p style="font-size:12px;color:var(--text2);margin-bottom:10px;"><strong style="color:var(--blue)">Bắt buộc với mọi tài xế:</strong></p>
+            <div class="course-grid" style="margin-bottom:14px;">
+              <div class="course-tag" style="background:var(--blue-bg);border-color:var(--blue-border);">
+                <span class="course-tag-dot" style="background:var(--blue)"></span>
+                <span class="course-tag-text">
+                  Quy trình thu hộ COD
+                  <span class="course-tag-sub">Thanh toán tiền thu hộ</span>
+                </span>
+              </div>
+              <div class="course-tag" style="background:var(--blue-bg);border-color:var(--blue-border);">
+                <span class="course-tag-dot" style="background:var(--blue)"></span>
+                <span class="course-tag-text">
+                  Làm chủ tính năng Minihub
+                  <span class="course-tag-sub">Quản lý điểm giao nhận</span>
+                </span>
+              </div>
+            </div>
+            <p style="font-size:12px;color:var(--text2);margin-bottom:10px;"><strong style="color:var(--blue)">Theo dịch vụ đăng ký thêm:</strong></p>
+            <div class="course-grid">
+              <div class="course-tag" style="background:rgba(77,166,255,0.04);border-color:rgba(77,166,255,0.15);border-style:dashed;">
+                <span class="course-tag-dot" style="background:var(--blue);opacity:0.5"></span>
+                <span class="course-tag-text">
+                  Tổng quan 1H – TMĐT
+                  <span class="course-tag-sub">Chỉ mở khi đăng ký TMĐT</span>
+                </span>
+              </div>
+              <div class="course-tag" style="background:rgba(77,166,255,0.04);border-color:rgba(77,166,255,0.15);border-style:dashed;">
+                <span class="course-tag-dot" style="background:var(--blue);opacity:0.5"></span>
+                <span class="course-tag-text">
+                  Quy trình giao đồ ăn
+                  <span class="course-tag-sub">Chỉ mở khi đăng ký Food</span>
+                </span>
+              </div>
+              <div class="course-tag" style="background:rgba(77,166,255,0.04);border-color:rgba(77,166,255,0.15);border-style:dashed;">
+                <span class="course-tag-dot" style="background:var(--blue);opacity:0.5"></span>
+                <span class="course-tag-text">
+                  Dịch vụ khác
+                  <span class="course-tag-sub">Mở rộng theo nhu cầu</span>
+                </span>
+              </div>
+            </div>
+            <div class="condition-box" style="border-color:var(--blue);margin-top:12px;">
+              <div class="condition-label" style="color:var(--blue);">Điều kiện mở khóa theo dịch vụ</div>
+              Hệ thống vận hành gán tag dịch vụ (TMĐT / Food) vào profile tài xế → LMS tự động hiển thị khóa tương ứng
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div style="display:flex;align-items:center;gap:12px;margin:4px 0;">
+          <div style="flex:1;height:1px;background:var(--border);border-top-style:dashed;"></div>
+          <span style="font-size:11px;color:var(--text3);white-space:nowrap;">Nhánh độc lập — Không nằm trong luồng học thông thường</span>
+          <div style="flex:1;height:1px;background:var(--border);border-top-style:dashed;"></div>
+        </div>
+
+        <!-- GĐ 3 (Re-training) -->
+        <div class="phase-card open" style="border-color: var(--coral-border);">
+          <div class="phase-head" onclick="toggle(this.parentElement)">
+            <span class="phase-badge" style="background:var(--coral-bg);color:var(--coral);border:1px solid var(--coral-border);">GĐ 3</span>
+            <span class="phase-name">Tái đào tạo vi phạm</span>
+            <span class="phase-trigger">Trigger: hệ thống giám sát vi phạm — độc lập, bất kỳ lúc nào</span>
+            <span class="phase-chevron">▾</span>
+          </div>
+          <div class="phase-body">
+            <p style="font-size:12px;color:var(--text2);margin-bottom:10px;">Mỗi khóa được kích hoạt <strong>riêng lẻ</strong> theo từng loại vi phạm. Tài xế chỉ thấy khóa thuộc vi phạm của mình.</p>
+            <div class="course-grid">
+              <div class="course-tag" style="background:var(--coral-bg);border-color:var(--coral-border);">
+                <span class="course-tag-dot" style="background:var(--coral)"></span>
+                <span class="course-tag-text">
+                  Tỷ lệ hủy đơn (CR)
+                  <span class="course-tag-sub">Khi CR vượt ngưỡng cho phép</span>
+                </span>
+              </div>
+              <div class="course-tag" style="background:var(--coral-bg);border-color:var(--coral-border);">
+                <span class="course-tag-dot" style="background:var(--coral)"></span>
+                <span class="course-tag-text">
+                  Bằng chứng xác thực (CTR)
+                  <span class="course-tag-sub">Khi vi phạm xác thực đơn hàng</span>
+                </span>
+              </div>
+              <div class="course-tag" style="background:var(--coral-bg);border-color:var(--coral-border);">
+                <span class="course-tag-dot" style="background:var(--coral)"></span>
+                <span class="course-tag-text">
+                  Xác thực đồng phục
+                  <span class="course-tag-sub">Khi vi phạm quy định trang phục</span>
+                </span>
+              </div>
+            </div>
+            <div class="condition-box" style="border-color:var(--coral);margin-top:12px;">
+              <div class="condition-label" style="color:var(--coral);">Cơ chế kích hoạt</div>
+              Hệ thống ops phát hiện vi phạm → webhook → LMS gán tag vi phạm cho tài xế → khóa học xuất hiện trong app.
+              Khuyến nghị: <strong>suspend dịch vụ</strong> cho đến khi hoàn thành tái đào tạo.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 2: TIMELINE ═══ -->
+    <section class="section" id="timeline">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2 class="section-title">Kế hoạch thực thi (8 tuần)</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="timeline">
+
+        <div class="tl-item">
+          <div class="tl-dot" style="border-color:var(--teal);background:var(--bg);">
+            <div class="tl-dot-inner" style="background:var(--teal)"></div>
+          </div>
+          <div class="tl-week">TUẦN 1–2</div>
+          <div class="tl-title" style="color:var(--teal);">Discovery &amp; Thiết kế</div>
+          <div class="tl-desc">Kiểm tra năng lực LMS hiện tại, xác nhận logic nghiệp vụ, thiết kế learning path chi tiết.</div>
+          <div class="tl-tasks">
+            <div class="tl-task">Audit LMS: hỗ trợ prerequisites, conditional visibility, API webhook?</div>
+            <div class="tl-task">Xác nhận câu hỏi mở: tài xế có cần học đủ 3 khóa 1H/2H/4H hay theo dịch vụ?</div>
+            <div class="tl-task">Thiết kế data model: trường dữ liệu cần đồng bộ giữa ops system và LMS</div>
+            <div class="tl-task">Lập danh sách tài xế hiện tại cần migrate và phân loại giai đoạn phù hợp</div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot" style="border-color:var(--purple);background:var(--bg);">
+            <div class="tl-dot-inner" style="background:var(--purple)"></div>
+          </div>
+          <div class="tl-week">TUẦN 3–4</div>
+          <div class="tl-title" style="color:var(--purple);">Xây dựng nội dung &amp; Cấu hình LMS</div>
+          <div class="tl-desc">Cập nhật/tạo mới nội dung khóa học, cấu hình luồng prerequisite trên LMS.</div>
+          <div class="tl-tasks">
+            <div class="tl-task">Rà soát và cập nhật nội dung các khóa hiện có cho phù hợp giai đoạn mới</div>
+            <div class="tl-task">Tạo mới khóa 4H nếu chưa có</div>
+            <div class="tl-task">Cấu hình prerequisites: GĐ0 → GĐ1 → GĐ2 trên LMS</div>
+            <div class="tl-task">Tách biệt và ẩn 3 khóa tái đào tạo khỏi danh sách mặc định</div>
+            <div class="tl-task">Test thủ công toàn bộ luồng với tài khoản test</div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot" style="border-color:var(--blue);background:var(--bg);">
+            <div class="tl-dot-inner" style="background:var(--blue)"></div>
+          </div>
+          <div class="tl-week">TUẦN 5</div>
+          <div class="tl-title" style="color:var(--blue);">Tích hợp kỹ thuật</div>
+          <div class="tl-desc">Kết nối hệ thống ops với LMS: đồng bộ dữ liệu số đơn, ngày hoạt động, tag dịch vụ và webhook vi phạm.</div>
+          <div class="tl-tasks">
+            <div class="tl-task">Xây dựng API bridge: ops system → LMS (đồng bộ số đơn, ngày hoạt động)</div>
+            <div class="tl-task">Xây dựng webhook vi phạm: ops → LMS gán tag vi phạm</div>
+            <div class="tl-task">Test tự động hóa: tạo vi phạm giả → xác nhận LMS hiển thị đúng khóa</div>
+            <div class="tl-task">Xây dựng cơ chế đồng bộ tag dịch vụ (TMĐT/Food)</div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot" style="border-color:var(--amber);background:var(--bg);">
+            <div class="tl-dot-inner" style="background:var(--amber)"></div>
+          </div>
+          <div class="tl-week">TUẦN 6</div>
+          <div class="tl-title" style="color:var(--amber);">Pilot — Tài xế mới</div>
+          <div class="tl-desc">Chạy thử lộ trình mới với cohort tài xế mới đăng ký (không ảnh hưởng tài xế hiện tại).</div>
+          <div class="tl-tasks">
+            <div class="tl-task">Tuyển chọn 50–100 tài xế mới vào nhóm pilot</div>
+            <div class="tl-task">Theo dõi completion rate từng giai đoạn mỗi ngày</div>
+            <div class="tl-task">Thu thập phản hồi: khóa học có đúng thời điểm không?</div>
+            <div class="tl-task">Ghi nhận bug và điều chỉnh trigger conditions</div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot" style="border-color:var(--coral);background:var(--bg);">
+            <div class="tl-dot-inner" style="background:var(--coral)"></div>
+          </div>
+          <div class="tl-week">TUẦN 7</div>
+          <div class="tl-title" style="color:var(--coral);">Migration tài xế hiện tại</div>
+          <div class="tl-desc">Phân loại và map toàn bộ tài xế đang hoạt động vào giai đoạn học phù hợp.</div>
+          <div class="tl-tasks">
+            <div class="tl-task">Chạy script phân loại: tài xế ≥ N đơn → GĐ2, còn lại → GĐ1</div>
+            <div class="tl-task">Ẩn các khóa không thuộc giai đoạn của từng tài xế</div>
+            <div class="tl-task">Thông báo tài xế hiện tại về thay đổi lộ trình học</div>
+            <div class="tl-task">Giữ lại lịch sử hoàn thành các khóa cũ</div>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot" style="border-color:var(--green);background:var(--bg);">
+            <div class="tl-dot-inner" style="background:var(--green)"></div>
+          </div>
+          <div class="tl-week">TUẦN 8</div>
+          <div class="tl-title" style="color:var(--green);">Rollout toàn bộ &amp; Theo dõi</div>
+          <div class="tl-desc">Áp dụng lộ trình mới cho toàn bộ tài xế, thiết lập dashboard theo dõi KPI.</div>
+          <div class="tl-tasks">
+            <div class="tl-task">Rollout chính thức: tất cả tài xế mới đăng ký vào lộ trình mới</div>
+            <div class="tl-task">Kích hoạt webhook tái đào tạo trên production</div>
+            <div class="tl-task">Thiết lập dashboard theo dõi: completion rate, drop-off point, vi phạm</div>
+            <div class="tl-task">Lên kế hoạch review sau 30 ngày</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 3: KỸ THUẬT ═══ -->
+    <section class="section" id="requirements">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2 class="section-title">Yêu cầu kỹ thuật</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="req-table-wrap">
+        <table class="req-table" role="table" aria-label="Yêu cầu kỹ thuật triển khai">
+          <thead>
+            <tr>
+              <th>Yêu cầu</th>
+              <th>Mô tả</th>
+              <th>Phụ thuộc</th>
+              <th>Độ phức tạp</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Prerequisites logic</strong></td>
+              <td>LMS hỗ trợ "Khóa B chỉ hiển thị khi pass Khóa A". Cần kiểm tra LMS hiện tại có native support hay phải custom.</td>
+              <td>LMS platform</td>
+              <td><span class="pill pill-med">Trung bình</span></td>
+            </tr>
+            <tr>
+              <td><strong>Conditional visibility by tag</strong></td>
+              <td>Gán tag dịch vụ (TMĐT / Food / Bike) từ ops system vào profile tài xế trên LMS. Khóa dịch vụ chỉ hiện khi có tag tương ứng.</td>
+              <td>API ops → LMS</td>
+              <td><span class="pill pill-med">Trung bình</span></td>
+            </tr>
+            <tr>
+              <td><strong>Time/order counter trigger</strong></td>
+              <td>LMS nhận dữ liệu số đơn hoàn thành và số ngày hoạt động từ hệ thống vận hành để tự động mở GĐ2.</td>
+              <td>API bridge, cron job</td>
+              <td><span class="pill pill-high">Cao</span></td>
+            </tr>
+            <tr>
+              <td><strong>Webhook vi phạm → LMS</strong></td>
+              <td>Khi ops ghi nhận vi phạm → POST webhook → LMS gán tag vi phạm → hiển thị đúng khóa tái đào tạo cho tài xế đó.</td>
+              <td>Ops system, LMS API</td>
+              <td><span class="pill pill-high">Cao</span></td>
+            </tr>
+            <tr>
+              <td><strong>Service suspend on violation</strong></td>
+              <td>Tài xế vi phạm bị tạm dừng nhận đơn cho đến khi hoàn thành khóa tái đào tạo. LMS gửi callback khi hoàn thành.</td>
+              <td>Ops system, LMS callback</td>
+              <td><span class="pill pill-high">Cao</span></td>
+            </tr>
+            <tr>
+              <td><strong>Migration script</strong></td>
+              <td>Script phân loại tài xế hiện tại vào đúng giai đoạn dựa trên lịch sử hoàn thành khóa học và dữ liệu hoạt động.</td>
+              <td>Database ops + LMS</td>
+              <td><span class="pill pill-med">Trung bình</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 4: KPI ═══ -->
+    <section class="section" id="kpis">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2 class="section-title">KPI đo lường hiệu quả</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-num" style="color:var(--teal);">≥ 90%</div>
+          <div class="kpi-label">Completion rate GĐ1 trong 7 ngày đầu</div>
+          <div class="kpi-target">Baseline hiện tại cần đo trước</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num" style="color:var(--purple);">≥ 80%</div>
+          <div class="kpi-label">Completion rate GĐ2 trong 30 ngày</div>
+          <div class="kpi-target">Sau khi trigger mở khóa</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num" style="color:var(--blue);">≤ 5%</div>
+          <div class="kpi-label">Tỷ lệ drop-off tại từng giai đoạn</div>
+          <div class="kpi-target">Theo dõi điểm thoát</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num" style="color:var(--coral);">100%</div>
+          <div class="kpi-label">Tái đào tạo hoàn thành trước khi phục hồi dịch vụ</div>
+          <div class="kpi-target">Zero exception</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num" style="color:var(--amber);">↓ 30%</div>
+          <div class="kpi-label">Giảm vi phạm tái phát sau tái đào tạo</div>
+          <div class="kpi-target">So sánh 30 ngày trước/sau</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-num" style="color:var(--green);">0</div>
+          <div class="kpi-label">Tài xế tốt nhìn thấy khóa tái đào tạo</div>
+          <div class="kpi-target">Isolation thành công</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 5: RISKS ═══ -->
+    <section class="section" id="risks">
+      <div class="section-header">
+        <span class="section-num">05</span>
+        <h2 class="section-title">Rủi ro &amp; Giải pháp</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="risk-grid">
+        <div class="risk-row">
+          <div>
+            <div class="risk-label" style="color:var(--coral);">RỦI RO</div>
+            <div class="risk-content">LMS hiện tại không hỗ trợ prerequisites hoặc conditional visibility</div>
+          </div>
+          <div style="text-align:center;"><span class="pill pill-high">Cao</span></div>
+          <div>
+            <div class="risk-label" style="color:var(--green);">GIẢI PHÁP</div>
+            <div class="risk-content">Audit LMS ngay tuần 1. Nếu không hỗ trợ: (1) custom plugin, (2) chuyển LMS, (3) quản lý visibility thủ công tạm thời</div>
+          </div>
+        </div>
+        <div class="risk-row">
+          <div>
+            <div class="risk-label" style="color:var(--coral);">RỦI RO</div>
+            <div class="risk-content">Tài xế bức xúc vì bị "block" học khóa nâng cao ngay từ đầu</div>
+          </div>
+          <div style="text-align:center;"><span class="pill pill-med">Trung bình</span></div>
+          <div>
+            <div class="risk-label" style="color:var(--green);">GIẢI PHÁP</div>
+            <div class="risk-content">Cho phép "preview" nội dung khóa GĐ2 nhưng lock certificate. Truyền thông rõ lý do: "học đúng lúc, hiệu quả hơn"</div>
+          </div>
+        </div>
+        <div class="risk-row">
+          <div>
+            <div class="risk-label" style="color:var(--coral);">RỦI RO</div>
+            <div class="risk-content">Webhook vi phạm không đồng bộ kịp thời, tài xế vẫn nhận đơn sau vi phạm</div>
+          </div>
+          <div style="text-align:center;"><span class="pill pill-high">Cao</span></div>
+          <div>
+            <div class="risk-label" style="color:var(--green);">GIẢI PHÁP</div>
+            <div class="risk-content">Suspend dịch vụ tại tầng ops (không phụ thuộc LMS). LMS chỉ quản lý việc học, ops quản lý việc nhận đơn</div>
+          </div>
+        </div>
+        <div class="risk-row">
+          <div>
+            <div class="risk-label" style="color:var(--coral);">RỦI RO</div>
+            <div class="risk-content">Tài xế hiện tại mất progress khi migration sang lộ trình mới</div>
+          </div>
+          <div style="text-align:center;"><span class="pill pill-low">Thấp</span></div>
+          <div>
+            <div class="risk-label" style="color:var(--green);">GIẢI PHÁP</div>
+            <div class="risk-content">Script migration giữ nguyên completion history. Tài xế đã học khóa nào → mark complete cho khóa tương ứng trong lộ trình mới</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 6: STAKEHOLDERS ═══ -->
+    <section class="section" id="stakeholders">
+      <div class="section-header">
+        <span class="section-num">06</span>
+        <h2 class="section-title">Stakeholders &amp; Trách nhiệm</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="stake-grid">
+        <div class="stake-card">
+          <div class="stake-role">Learning &amp; Development</div>
+          <div class="stake-dept">Training Team</div>
+          <ul class="stake-tasks">
+            <li>Thiết kế learning path &amp; điều kiện mở khóa</li>
+            <li>Rà soát và cập nhật nội dung khóa học</li>
+            <li>Theo dõi completion rate</li>
+          </ul>
+        </div>
+        <div class="stake-card">
+          <div class="stake-role">Product / Tech</div>
+          <div class="stake-dept">Engineering Team</div>
+          <ul class="stake-tasks">
+            <li>Xây dựng API bridge ops → LMS</li>
+            <li>Xây dựng webhook vi phạm</li>
+            <li>Viết migration script</li>
+          </ul>
+        </div>
+        <div class="stake-card">
+          <div class="stake-role">Operations</div>
+          <div class="stake-dept">Ops / Driver Management</div>
+          <ul class="stake-tasks">
+            <li>Định nghĩa ngưỡng vi phạm CR/CTR</li>
+            <li>Phê duyệt quy trình suspend dịch vụ</li>
+            <li>Xử lý escalation tài xế</li>
+          </ul>
+        </div>
+        <div class="stake-card">
+          <div class="stake-role">LMS Admin</div>
+          <div class="stake-dept">Training Ops</div>
+          <ul class="stake-tasks">
+            <li>Cấu hình prerequisites trên LMS</li>
+            <li>Quản lý tag và visibility rules</li>
+            <li>Theo dõi lỗi kỹ thuật LMS</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ SECTION 7: DECISIONS ═══ -->
+    <section class="section" id="decisions">
+      <div class="section-header">
+        <span class="section-num">07</span>
+        <h2 class="section-title">Điểm cần ra quyết định</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="decision-grid">
+        <div class="decision-item">
+          <span class="decision-n">D1</span>
+          <div>
+            <div class="decision-q">Tài xế GĐ1 có cần học đủ cả 3 khóa 1H/2H/4H hay chỉ dịch vụ đăng ký?</div>
+            <div class="decision-note">Ảnh hưởng đến prerequisite logic và thời gian hoàn thành GĐ1. Học đủ 3 = hiểu toàn diện nhưng mất nhiều thời gian hơn.</div>
+          </div>
+          <span class="decision-owner">L&amp;D + Ops</span>
+        </div>
+        <div class="decision-item">
+          <span class="decision-n">D2</span>
+          <div>
+            <div class="decision-q">Ngưỡng mở GĐ2: ≥7 ngày VÀ ≥20 đơn, hay chỉ cần 1 trong 2 điều kiện?</div>
+            <div class="decision-note">OR logic = mở nhanh hơn, tài xế chạy nhiều đơn trong 3 ngày vẫn được học sớm. AND logic = đảm bảo đủ trải nghiệm.</div>
+          </div>
+          <span class="decision-owner">L&amp;D</span>
+        </div>
+        <div class="decision-item">
+          <span class="decision-n">D3</span>
+          <div>
+            <div class="decision-q">Vi phạm có suspend dịch vụ ngay lập tức hay có grace period?</div>
+            <div class="decision-note">Suspend ngay = nghiêm khắc, tài xế mất thu nhập. Grace period 24–48h = nhân văn hơn nhưng có thể giảm tính răn đe.</div>
+          </div>
+          <span class="decision-owner">Ops</span>
+        </div>
+        <div class="decision-item">
+          <span class="decision-n">D4</span>
+          <div>
+            <div class="decision-q">Tài xế hiện tại được "miễn" GĐ1 nếu đã hoạt động lâu không?</div>
+            <div class="decision-note">Tài xế ≥6 tháng, ≥500 đơn có thể được map thẳng vào GĐ2. Cần định nghĩa ngưỡng rõ ràng.</div>
+          </div>
+          <span class="decision-owner">L&amp;D + Ops</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span><span class="footer-brand">Ahamove</span> · Kế hoạch triển khai Lộ trình Đào tạo Tài xế</span>
+      <span>Draft v1.0 · Cần review bởi L&amp;D, Ops và Tech trước khi phê duyệt</span>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+function toggle(card) {
+  card.classList.toggle('open');
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', function(e) {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+const sections = document.querySelectorAll('.section');
+const navItems = document.querySelectorAll('.nav-item[href^="#"]');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.getAttribute('id');
+      navItems.forEach(item => {
+        item.classList.toggle('active', item.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, { threshold: 0.3, rootMargin: '-60px 0px 0px 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
